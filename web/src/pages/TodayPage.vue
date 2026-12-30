@@ -24,14 +24,9 @@ const stats = ref<{
   streak: number
 }>()
 
-const greeting = computed(() => {
-  const h = new Date().getHours()
-  if (h < 6) return '夜深了'
-  if (h < 12) return '早上好'
-  if (h < 18) return '下午好'
-  return '晚上好'
-})
 const goalPct = computed(() => stats.value ? Math.min(100, Math.round(stats.value.todayDone / stats.value.dailyGoal * 100)) : 0)
+const doneCount = computed(() => stats.value ? stats.value.subjects.reduce((a, b) => a + b.done, 0) : 0)
+const totalCount = computed(() => stats.value ? stats.value.subjects.reduce((a, b) => a + b.total, 0) : 0)
 
 async function load() {
   loading.value = true
@@ -78,23 +73,33 @@ onMounted(load)
 
 <template>
   <div>
+    <!-- Hero：标题 + 一句 + 动作；右侧一块熏玻璃承载数字 -->
     <section class="hero">
-      <div>
-        <div class="hl">{{ greeting }}，{{ app.account?.nickname }}</div>
-        <div class="ht">今天也积累一点财务、会计和外贸</div>
-        <div class="hs">已连续学习 {{ stats?.streak || 0 }} 天 · 今日完成 {{ stats?.todayDone || 0 }} / {{ stats?.dailyGoal || 3 }} 条</div>
-      </div>
-      <div class="hero-num">
-        {{ goalPct }}%
-        <small>今日目标完成度</small>
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="hero-inner">
+        <div>
+          <h1>今天也积累一点<br />财务、会计和外贸</h1>
+          <p class="lede">按你的进度安排今日任务，读完即标记完成，答错的题会留在错题本里等你回来。</p>
+        </div>
+        <div class="hero-meter">
+          <div class="panel" style="padding: var(--space-sm)">
+            <div class="muted small" style="margin-bottom: 6px">今日目标完成度</div>
+            <div class="result-score" style="font-size: 34px; text-align: left">{{ goalPct }}<small>%</small></div>
+            <div style="margin-top: 10px">
+              <PlanMeter :value="goalPct" :height="6" />
+            </div>
+            <div class="muted small" style="margin-top: 8px">已完成 {{ stats?.todayDone || 0 }} 条，目标 {{ stats?.dailyGoal || 3 }} 条</div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <div class="grid grid-2">
-      <section class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-          <h3 style="margin:0;font-size:15px">今日任务</h3>
-          <span class="muted small">3 条内容 + 1 道错题</span>
+    <div class="grid grid-2" style="gap: var(--space-md); align-items: start">
+      <!-- 今日任务：行式列表，不套玻璃 -->
+      <section>
+        <div class="section-title">
+          <h2>今日任务</h2>
+          <span class="muted small">共 {{ tasks.length }} 条内容</span>
         </div>
         <div v-if="loading" class="empty">加载中…</div>
         <div v-else-if="tasks.length === 0" class="empty">暂时没有待学内容</div>
@@ -106,44 +111,45 @@ onMounted(load)
             @click="openTask(task)" @keydown.enter="openTask(task)"
           >
             <span class="task-check" :title="taskDone[task.id] ? '已完成' : '标记完成'" @click.stop="markDone(task)">✓</span>
-            <div style="min-width:0;flex:1">
+            <div style="min-width: 0; flex: 1">
               <div class="task-title">{{ task.title }}</div>
-              <div class="task-sub">{{ SUBJECT_META[task.subject]?.name }} · {{ task.category }} · {{ task.minutes }} 分钟</div>
+              <div class="task-sub">{{ SUBJECT_META[task.subject]?.name }}　{{ task.category }}　{{ task.minutes }} 分钟</div>
             </div>
-            <span class="badge">去学习 →</span>
+            <span class="task-go">去学习</span>
           </div>
         </div>
 
-        <div v-if="wrongTask" class="task-item" style="margin-top:8px" role="button" tabindex="0" @click="openWrong" @keydown.enter="openWrong">
-          <span class="task-check" style="border-style:dashed">?</span>
-          <div style="min-width:0;flex:1">
+        <div v-if="wrongTask" class="task-item" style="margin-top: 4px" role="button" tabindex="0" @click="openWrong" @keydown.enter="openWrong">
+          <span class="task-check" style="border-style: dashed">?</span>
+          <div style="min-width: 0; flex: 1">
             <div class="task-title">错题回顾：{{ wrongTask.stem.slice(0, 34) }}{{ wrongTask.stem.length > 34 ? '…' : '' }}</div>
-            <div class="task-sub">{{ SUBJECT_META[wrongTask.subject]?.name || wrongTask.subject }} · 来自错题本</div>
+            <div class="task-sub">{{ SUBJECT_META[wrongTask.subject]?.name || wrongTask.subject }}　来自错题本</div>
           </div>
-          <span class="badge">去练习 →</span>
+          <span class="task-go">去练习</span>
         </div>
       </section>
 
-      <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
-        <section class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
-            <h3 style="margin:0;font-size:15px">学科进度</h3>
-            <span class="muted small">共 {{ stats?.subjects.reduce((a, b) => a + b.total, 0) || 0 }} 条内容</span>
+      <!-- 右列：一块玻璃承载学科进度，下面是本周打卡 -->
+      <div style="display: flex; flex-direction: column; gap: var(--space-md); min-width: 0">
+        <section class="panel">
+          <div class="rows-head" style="border-bottom: 1px solid color-mix(in oklab, var(--color-light) 9%, transparent); padding-bottom: 10px">
+            <span>学科进度</span>
+            <span>{{ doneCount }} / {{ totalCount }} 条</span>
           </div>
-          <div v-if="stats" style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
-            <div v-for="s in stats.subjects" :key="s.subject">
-              <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px">
-                <span>{{ SUBJECT_META[s.subject]?.name }} <span class="muted">· {{ s.done }}/{{ s.total }}</span></span>
-                <span class="muted">{{ s.rate }}%</span>
+          <div v-if="stats" class="progress-list">
+            <div v-for="s in stats.subjects" :key="s.subject" class="progress-item">
+              <div class="pl-head">
+                <span class="pl-name">{{ SUBJECT_META[s.subject]?.name }}</span>
+                <span class="pl-count">{{ s.done }} / {{ s.total }}　{{ s.rate }}%</span>
               </div>
               <PlanMeter :value="s.rate" :color="SUBJECT_META[s.subject]?.color" />
             </div>
           </div>
         </section>
 
-        <section class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <h3 style="margin:0;font-size:15px">本周打卡</h3>
+        <section>
+          <div class="section-title">
+            <h2>本周打卡</h2>
             <span class="muted small">连续 {{ stats?.streak || 0 }} 天</span>
           </div>
           <WeekPlanner :week="week" />
@@ -151,30 +157,30 @@ onMounted(load)
       </div>
     </div>
 
-    <div class="grid grid-2" style="margin-top:14px">
-      <section class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-          <h3 style="margin:0;font-size:15px">继续上次学习</h3>
+    <div class="grid grid-2" style="gap: var(--space-md); margin-top: var(--space-lg); align-items: start">
+      <section>
+        <div class="section-title">
+          <h2>继续上次学习</h2>
         </div>
         <div v-if="resume" class="task-item" role="button" tabindex="0" @click="openTask(resume as any)" @keydown.enter="openTask(resume as any)">
-          <div style="min-width:0;flex:1">
+          <div style="min-width: 0; flex: 1">
             <div class="task-title">{{ resume.title }}</div>
-            <div class="task-sub">上次停留 {{ resume.seconds }} 秒 · {{ resume.status === 'done' ? '已完成' : '学习中' }}</div>
+            <div class="task-sub">上次停留 {{ resume.seconds }} 秒　{{ resume.status === 'done' ? '已完成' : '学习中' }}</div>
           </div>
-          <span class="badge">继续 →</span>
+          <span class="task-go">继续</span>
         </div>
-        <div v-else class="empty">还没有学习记录，从今日任务开始吧</div>
+        <div v-else class="empty" style="text-align: left; padding-left: 0">还没有学习记录，从今日任务开始吧</div>
       </section>
 
-      <section class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-          <h3 style="margin:0;font-size:15px">最近笔记</h3>
-          <router-link to="/review" class="small muted">查看全部 →</router-link>
+      <section>
+        <div class="section-title">
+          <h2>最近笔记</h2>
+          <router-link to="/review">查看全部</router-link>
         </div>
-        <div v-if="recentNotes.length === 0" class="empty">还没有笔记，在内容详情页可以记录</div>
+        <div v-if="recentNotes.length === 0" class="empty" style="text-align: left; padding-left: 0">还没有笔记，在内容详情页可以记录</div>
         <div v-else class="task-list">
           <div v-for="n in recentNotes" :key="n.content_id" class="task-item" role="button" tabindex="0" @click="router.push(`/read/${n.content_id}`)" @keydown.enter="router.push(`/read/${n.content_id}`)">
-            <div style="min-width:0;flex:1">
+            <div style="min-width: 0; flex: 1">
               <div class="task-title">{{ n.title }}</div>
               <div class="task-sub">{{ n.text.slice(0, 40) }}{{ n.text.length > 40 ? '…' : '' }}</div>
             </div>

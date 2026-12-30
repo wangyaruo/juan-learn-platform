@@ -22,7 +22,7 @@ const router = createRouter({
 router.beforeEach(async to => {
   const app = useAppStore()
   if (!app.checked) await app.bootstrap()
-  document.title = `${to.meta.title || '卷学'} · 卷学`
+  document.title = `${to.meta.title || '卷学'} ｜ 卷学`
 
   const isPublic = to.meta.public === true
   if (!app.account && !isPublic) return { path: '/login' }

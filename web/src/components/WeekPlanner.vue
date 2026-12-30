@@ -11,7 +11,7 @@ const days = computed(() => props.week.map((w, i) => ({
   label: '周' + WEEK_CN[i],
   day: w.day,
   count: w.count,
-  pct: w.count === 0 ? 0 : Math.max(8, Math.round((w.count / maxCount.value) * 100)),
+  scale: w.count === 0 ? 0 : Math.max(0.1, w.count / maxCount.value),
   isToday: w.day === todayStr,
 })))
 </script>
@@ -19,7 +19,7 @@ const days = computed(() => props.week.map((w, i) => ({
 <template>
   <div class="week" role="img" aria-label="本周每日学习条目数">
     <div v-for="d in days" :key="d.day" class="week-day" :class="{ today: d.isToday }">
-      <div class="week-bar"><i :style="{ height: d.pct + '%' }"></i></div>
+      <div class="week-bar"><i :style="{ transform: 'scaleY(' + d.scale + ')' }"></i></div>
       <span>{{ d.label }}</span>
     </div>
   </div>

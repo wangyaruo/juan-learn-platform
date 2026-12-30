@@ -38,12 +38,12 @@ async function submit() {
 <template>
   <div class="auth-wrap">
     <div class="auth-bg"></div>
-    <form class="card auth-card" @submit.prevent="submit">
+    <form class="panel auth-card" @submit.prevent="submit">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
         <div class="brand-mark">卷</div>
         <div>
-          <h1 style="margin:0">卷学</h1>
-          <div class="small muted">财务 · 会计 · 外贸</div>
+          <h1 style="margin:0;font-size:22px">卷学</h1>
+          <div class="small muted">财务、会计、外贸</div>
         </div>
       </div>
 

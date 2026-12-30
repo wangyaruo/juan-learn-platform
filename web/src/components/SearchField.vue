@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
+import Icon from './Icon.vue'
 const props = defineProps<{ modelValue: string; placeholder?: string }>()
 const emit = defineEmits<{ (e: 'update:modelValue', v: string): void; (e: 'search', v: string): void }>()
 const inputEl = ref<HTMLInputElement | null>(null)
@@ -20,21 +21,19 @@ function clear() {
   inputEl.value?.focus()
 }
 
-defineExpose({
-  focus: () => inputEl.value?.focus(),
-})
+defineExpose({ focus: () => inputEl.value?.focus() })
 </script>
 
 <template>
   <label class="search">
-    <span class="ico">⌕</span>
+    <span class="ico"><Icon name="search" style="width:15px;height:15px" /></span>
     <input
       ref="inputEl"
       v-model="local"
       type="text"
       :placeholder="placeholder || '搜索内容、标签'"
       aria-label="搜索"
-      @keydown.esc="$emit('update:modelValue', local = '')"
+      @keydown.esc="local = ''"
     />
     <button v-if="local" class="clear" type="button" aria-label="清空搜索" @click="clear">×</button>
   </label>

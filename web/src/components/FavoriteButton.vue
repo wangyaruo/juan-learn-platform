@@ -53,7 +53,12 @@ function fireBurst() {
     :aria-pressed="app.isFavorite(contentId)"
     @click="toggle"
   >
-    <span>{{ app.isFavorite(contentId) ? '♥' : '♡' }}</span>
+    <svg v-if="app.isFavorite(contentId)" viewBox="0 0 24 24" width="15" height="15" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z" />
+    </svg>
+    <svg v-else viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z" />
+    </svg>
     <span>{{ app.isFavorite(contentId) ? '已收藏' : '收藏' }}</span>
     <span class="burst-dots" :class="{ 'burst-go': bursting }" :key="burstKey" aria-hidden="true">
       <i v-for="(d, i) in DOTS" :key="i" :style="{ '--dx': d.dx, '--dy': d.dy, animationDelay: (i * 12) + 'ms' }"></i>

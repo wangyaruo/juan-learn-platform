@@ -1,21 +1,23 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useAppStore } from '../stores/app'
 import SearchField from './SearchField.vue'
 import ToastStack from './ToastStack.vue'
+import Icon from './Icon.vue'
 
 const app = useAppStore()
 const router = useRouter()
+const route = useRoute()
 const searchRef = ref<InstanceType<typeof SearchField> | null>(null)
 const keyword = ref('')
 
 const NAV = [
-  { to: '/today', label: '今日', icon: '☀' },
-  { to: '/subjects', label: '学科目录', icon: '▤' },
-  { to: '/practice', label: '练习自测', icon: '✎' },
-  { to: '/review', label: '错题与收藏', icon: '♡' },
-  { to: '/account', label: '账号信息', icon: '◉' },
+  { to: '/today', label: '今日', icon: 'today' as const },
+  { to: '/subjects', label: '学科目录', icon: 'subjects' as const },
+  { to: '/practice', label: '练习自测', icon: 'practice' as const },
+  { to: '/review', label: '错题与收藏', icon: 'review' as const },
+  { to: '/account', label: '账号信息', icon: 'account' as const },
 ]
 
 const initial = computed(() => (app.account?.nickname || app.account?.username || '?').slice(0, 1).toUpperCase())
@@ -47,14 +49,11 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
     <aside class="side">
       <div class="brand">
         <div class="brand-mark">卷</div>
-        <div>
-          <div class="brand-title">卷学</div>
-          <div class="brand-sub">财务 · 会计 · 外贸</div>
-        </div>
+        <div class="brand-title">卷学</div>
       </div>
       <nav class="nav" aria-label="主导航">
         <router-link v-for="n in NAV" :key="n.to" :to="n.to" class="nav-item">
-          <span class="nav-ico" aria-hidden="true">{{ n.icon }}</span>
+          <Icon :name="n.icon" />
           <span>{{ n.label }}</span>
         </router-link>
       </nav>
@@ -76,7 +75,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
       </header>
       <main class="page-body">
         <router-view v-slot="{ Component }">
-          <component :is="Component" />
+          <component :is="Component" :key="route.fullPath" />
         </router-view>
       </main>
     </div>

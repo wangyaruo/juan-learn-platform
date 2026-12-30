@@ -20,7 +20,6 @@ const diffOptions = [
   { value: 0, label: '不限' }, { value: 1, label: '入门' }, { value: 2, label: '进阶' }, { value: 3, label: '挑战' },
 ]
 
-// 做题模式：index 模式（逐题） 或 wrong 模式（错题本列表）
 const mode = ref<'index' | 'wrong'>('index')
 const loading = ref(true)
 const questions = ref<Question[]>([])
@@ -85,9 +84,7 @@ function dotClass(q: Question) {
   return a.isCorrect ? 'ok' : 'no'
 }
 
-function restart() {
-  load()
-}
+function restart() { load() }
 
 function setSubject(s: string) {
   subject.value = subject.value === s ? '' : s
@@ -124,7 +121,7 @@ onMounted(() => {
       <p>按学科与难度抽题，答错自动进入错题本；连续答对两次后移出。</p>
     </div>
 
-    <div class="card" style="margin-bottom:14px;display:flex;gap:16px;flex-wrap:wrap;align-items:center">
+    <div style="display:flex;gap:var(--space-sm);flex-wrap:wrap;align-items:center;padding-bottom:var(--space-sm);border-bottom:1px solid var(--color-rule);margin-bottom:var(--space-md)">
       <EffortPicker v-model="difficulty" :options="diffOptions" />
       <EffortPicker v-model="count" :options="countOptions" />
       <div class="chips">
@@ -135,16 +132,16 @@ onMounted(() => {
         >{{ s[1].name }}</button>
         <button class="chip" :class="{ on: mode === 'wrong' }" @click="mode = 'wrong'; load()">错题本</button>
       </div>
-      <button class="btn btn-sm" style="margin-left:auto" @click="restart">重新抽题</button>
+      <button class="btn btn-ghost btn-sm" style="margin-left:auto" @click="restart">重新抽题</button>
     </div>
 
-    <!-- 错题本模式 -->
+    <!-- 错题本 -->
     <template v-if="mode === 'wrong'">
-      <div v-if="loading" class="card empty">加载中…</div>
-      <div v-else-if="questions.length === 0" class="card empty">错题本是空的，先去练习吧</div>
+      <div v-if="loading" class="empty">加载中…</div>
+      <div v-else-if="questions.length === 0" class="empty">错题本是空的，先去练习吧</div>
       <div v-else>
-        <div v-for="(q, i) in questions" :key="q.id" class="card" style="margin-bottom:12px">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <div v-for="(q, i) in questions" :key="q.id" style="padding: var(--space-sm) 0; border-bottom: 1px solid var(--color-rule)">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px">
             <div class="chips">
               <span class="badge" :class="'b-' + q.subject">{{ SUBJECT_META[q.subject]?.name }}</span>
               <span class="badge">{{ q.category }}</span>
@@ -162,17 +159,17 @@ onMounted(() => {
       </div>
     </template>
 
-    <!-- 抽题模式 -->
+    <!-- 抽题 -->
     <template v-else>
-      <div v-if="loading" class="card empty">加载中…</div>
-      <div v-else-if="questions.length === 0" class="card empty">没有符合条件的题目</div>
-      <div v-else-if="finished" class="card result-box">
+      <div v-if="loading" class="empty">加载中…</div>
+      <div v-else-if="questions.length === 0" class="empty">没有符合条件的题目</div>
+      <div v-else-if="finished" class="result-box">
         <div class="result-score">{{ correctCount }}<small> / {{ questions.length }}</small></div>
-        <p class="muted" style="margin:8px 0 18px">答对 {{ correctCount }} 题，答错 {{ questions.length - correctCount }} 题{{ questions.length - correctCount > 0 ? '，错题已进入错题本' : '' }}</p>
+        <p class="muted" style="margin:12px 0 22px">答对 {{ correctCount }} 题，答错 {{ questions.length - correctCount }} 题{{ questions.length - correctCount > 0 ? '，错题已进入错题本' : '' }}</p>
         <button class="btn btn-primary" @click="restart">再练一组</button>
       </div>
       <template v-else-if="current">
-        <div class="card" style="margin-bottom:12px">
+        <div class="q-card">
           <QuestionView
             :key="current.id" :question="current" :index="cur + 1"
             @answered="onAnswered"

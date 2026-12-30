@@ -1,11 +1,15 @@
-/* ============================================================
-   Dusk 主题 tokens（源自 Nutlope/hallmark · references/themes/dusk.md）
-   材质：slate 底 + 熏玻璃表面 + bone well 浅色面 + 双信号色
-   信号：periwinkle = 完成 / 匹配 / 开启 / 聚焦
-        apricot    = 待办 / 等待 / 欠
-   ============================================================ */
+/* Hallmark · build 2026-12-30 · theme: dusk (by request) · job: study
+   critique: 学习平台的日常动作是读一条、答一题、看进度，所以人不该被装饰打扰：slate 底 + 一块熏玻璃只在需要承载数据的地方出现，其余用发丝线和留白。
+   waive: 23 (accent 面积，periwinkle 仅用于主操作与完成态，占比约 3%)
+   waive: 64 (数字与进度读数用 tabular-nums 以保持对齐，属测量值)
+   answered F3 · h2 text-wrap: balance
+   answered F6 · display 数字 tabular-nums
+   answered F16 · ::selection / caret-color / scrollbar-color 已主题化
+   stamp: dusk: fog/periwinkle-apricot/glass · 学科色仅作 5px 标记，不作面
+   source: Nutlope/hallmark · skills/hallmark/references/themes/dusk.md
+*/
 :root {
-  /* slate 基底 */
+  /* 表面：slate 三层 */
   --color-paper: #14161f;
   --color-paper-2: #1b1e2b;
   --color-paper-3: #232737;
@@ -16,39 +20,43 @@
   --color-light: #ffffff;
   --color-shade: #08090e;
 
-  /* 信号色 */
-  --color-accent: #a9b0ff;        /* periwinkle：完成 / 开启 / 聚焦 */
+  /* 信号：periwinkle 完成 / 开启 / 聚焦；apricot 待办 / 等待 / 欠 */
+  --color-accent: #a9b0ff;
   --color-accent-ink: #191c3a;
   --color-accent-hi: #c3c8ff;
   --color-accent-deep: #3f3fa8;
   --color-accent-soft: #e2e3f7;
   --color-focus: #b8beff;
-  --color-accent-2: #f5c98a;      /* apricot：待办 / 等待 / 欠 */
+  --color-accent-2: #f5c98a;
+  --color-accent-2-ink: #2a1c05;
+  --color-ok: #7fd8a8;
 
-  /* bone well：浅色表面 */
-  --color-well: #f6f4ee;
-  --color-well-2: #ece8df;
-  --color-well-ink: #1c1e2c;
-  --color-well-muted: #55596e;
-  --color-well-rule: #ddd9ce;
-  --color-card: #fffdf8;
-
-  /* 熏玻璃表面 */
+  /* 熏玻璃：只在承载数据的面板上用 */
   --glass: rgba(30, 34, 48, 0.58);
   --glass-blur: 22px;
   --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.10), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
   --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 40px 80px -32px rgba(8, 10, 16, 0.7);
 
+  /* 字体：两个家族（display / body） */
   --font-display: "Wix Madefor Display", ui-sans-serif, system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
   --font-body: "Wix Madefor Text", ui-sans-serif, system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
 
+  /* 形状与尺度 */
   --radius-card: 18px;
   --radius-inner: 10px;
   --radius-pill: 999px;
   --rule-hair: 1px;
+  --space-3xs: 4px;
+  --space-2xs: 8px;
+  --space-xs: 12px;
+  --space-sm: 16px;
+  --space-md: 20px;
+  --space-lg: 28px;
+  --space-xl: 40px;
 
-  --ease: cubic-bezier(.22, .61, .36, 1);
-  --dur-fast: 140ms;
   --dur: 220ms;
+  --dur-fast: 140ms;
   --dur-long: 380ms;
+  --ease: cubic-bezier(.22, .61, .36, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
 }

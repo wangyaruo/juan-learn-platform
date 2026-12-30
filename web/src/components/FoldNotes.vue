@@ -48,12 +48,12 @@ watch(text, () => { if (loaded.value) dirty.value = true })
 </script>
 
 <template>
-  <div class="notes-panel">
-    <div class="notes-head" role="button" tabindex="0" :aria-expanded="open" @click="onToggle" @keydown.enter="onToggle">
-      <h3>我的笔记 {{ savedAt && !dirty ? '· 已保存' : (dirty ? '· 未保存' : '') }}</h3>
-      <span class="muted small">{{ open ? '收起 ▴' : '展开 ▾' }}</span>
-    </div>
-    <div v-show="open" class="notes-body">
+  <div class="disclosure">
+    <button type="button" class="disclosure-head" :aria-expanded="open" @click="onToggle">
+      <h3>我的笔记</h3>
+      <span class="muted small">{{ dirty ? '有改动' : (savedAt ? '已保存' : '展开') }}</span>
+    </button>
+    <div v-if="open" class="disclosure-body">
       <textarea v-model="text" class="input" placeholder="记录这条内容的要点、疑问或自己的案例…"></textarea>
       <div class="notes-foot">
         <span>{{ dirty ? '有改动尚未保存' : (savedAt ? '上次保存：' + new Date(savedAt).toLocaleString() : '还没有笔记') }}</span>

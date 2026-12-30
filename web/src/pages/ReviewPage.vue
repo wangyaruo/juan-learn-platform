@@ -157,7 +157,7 @@ onMounted(loadAll)
                @click="drawerOpen = false; router.push(`/read/${f.id}`)">
             <div style="min-width:0;flex:1">
               <div class="task-title">{{ f.title }}</div>
-              <div class="task-sub">{{ SUBJECT_META[f.subject]?.name }} · {{ f.category }}</div>
+              <div class="task-sub">{{ SUBJECT_META[f.subject]?.name }}　{{ f.category }}</div>
             </div>
           </div>
         </aside>

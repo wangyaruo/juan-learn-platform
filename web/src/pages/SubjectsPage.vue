@@ -5,8 +5,8 @@ import { api, type ContentItem, type SubjectInfo } from '../api'
 import { useAppStore } from '../stores/app'
 import ContentCard from '../components/ContentCard.vue'
 import FilterChip from '../components/FilterChip.vue'
-import SearchField from '../components/SearchField.vue'
-import { SUBJECT_META, TYPE_NAME, DIFF_NAME } from '../constants'
+import Icon from '../components/Icon.vue'
+import { SUBJECT_META } from '../constants'
 
 const app = useAppStore()
 const route = useRoute()
@@ -19,7 +19,6 @@ const items = ref<ContentItem[]>([])
 const total = ref(0)
 const loading = ref(true)
 
-// 筛选状态
 const currentSubject = ref<string>('finance')
 const category = ref<string>('')
 const type = ref<string>('')
@@ -29,15 +28,11 @@ const keyword = ref(String(route.query.q || ''))
 const page = ref(1)
 const pageSize = 20
 
-// 分类块 -> 搜索框 的形变
 const morphOpen = ref(false)
 const morphKeyword = ref('')
 
 const currentSubjectInfo = computed(() => subjects.value.find(s => s.key === currentSubject.value))
-const displayItems = computed(() => {
-  // 筛选切换时用 key 触发错峰淡入
-  return items.value
-})
+const totalPages = computed(() => Math.max(1, Math.ceil(total.value / pageSize)))
 
 function selectSubject(key: string) {
   if (currentSubject.value === key) return
@@ -92,9 +87,7 @@ function clearAll() {
   load()
 }
 
-function openMorph() {
-  morphOpen.value = true
-}
+function openMorph() { morphOpen.value = true }
 
 function onMorphSearch() {
   keyword.value = morphKeyword.value
@@ -129,8 +122,6 @@ function goPage(p: number) {
   load()
 }
 
-const totalPages = computed(() => Math.max(1, Math.ceil(total.value / pageSize)))
-
 onMounted(async () => {
   try {
     const [s, t] = await Promise.all([api.subjects(), api.tags()])
@@ -158,44 +149,42 @@ watch(() => route.query.q, v => {
   <div>
     <div class="page-head">
       <h1>学科目录</h1>
-      <p>财务、会计、外贸三个方向，按分类与类型筛选，点击卡片进入学习。</p>
+      <p>财务、会计、外贸三个方向共 {{ total }} 条内容。按分类与类型筛选，点击卡片进入学习。</p>
     </div>
 
-    <!-- 学科轮播 -->
+    <!-- 学科三选一 -->
     <div class="subject-rail" role="tablist" aria-label="学科">
-      <div
+      <button
         v-for="s in subjects" :key="s.key"
         class="subject-pill" :class="{ on: s.key === currentSubject }"
-        role="tab" :aria-selected="s.key === currentSubject" tabindex="0"
-        @click="selectSubject(s.key)" @keydown.enter="selectSubject(s.key)"
+        role="tab" :aria-selected="s.key === currentSubject"
+        @click="selectSubject(s.key)"
       >
-        <div class="sp-top">
-          <span class="sp-name" :style="{ color: s.color }">{{ s.name }}</span>
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px">
+          <span class="sp-name">{{ s.name }}</span>
           <span class="sp-en">{{ s.en }}</span>
         </div>
         <div class="sp-desc">{{ s.desc }}</div>
-        <div class="sp-count">{{ s.count }} 条内容 · {{ s.categories.length }} 个分类</div>
-      </div>
+        <div class="sp-count">{{ s.count }} 条内容　{{ s.categories.length }} 个分类</div>
+      </button>
     </div>
 
-    <!-- 分类块形变为搜索框 -->
+    <!-- 分类与搜索：分类块被点击后形变为搜索框 -->
     <div class="morph-bar">
       <template v-if="!morphOpen">
         <button
           v-for="c in (currentSubjectInfo?.categories || [])" :key="c.name"
           class="morph-chip" :class="{ on: category === c.name }"
           @click="chooseCategory(c.name)"
-        >
-          <span>{{ c.name }}</span><span class="muted small">{{ c.count }}</span>
+        >{{ c.name }}<span class="muted" style="font-size:11px">{{ c.count }}</span></button>
+        <button class="morph-chip" :class="{ on: category === '' }" @click="chooseCategory('')">全部</button>
+        <button class="morph-chip" @click="openMorph">
+          <Icon name="search" style="width:13px;height:13px" /> 搜索内容
         </button>
-        <button class="morph-chip" :class="{ on: category === '' }" @click="chooseCategory('')">
-          全部
-        </button>
-        <button class="morph-chip" @click="openMorph">⌕ 搜索内容…</button>
       </template>
       <Transition name="morph" mode="out-in">
         <div v-if="morphOpen" class="morph-search" key="ms">
-          <span class="ico">⌕</span>
+          <span class="ico"><Icon name="search" style="width:15px;height:15px" /></span>
           <input
             v-model="morphKeyword" type="text" placeholder="搜索标题、标签、摘要…"
             autofocus @input="onMorphSearch" @keydown.esc="morphOpen = false"
@@ -206,15 +195,12 @@ watch(() => route.query.q, v => {
       <button v-if="morphOpen" class="btn btn-ghost btn-sm" @click="morphOpen = false; morphKeyword = ''; keyword = ''; load()">收起搜索</button>
     </div>
 
-    <!-- 筛选区 -->
-    <section class="card" style="margin-bottom:14px">
+    <!-- 筛选 -->
+    <section class="filters">
       <div class="filter-row">
         <span class="label">类型</span>
         <div class="chips">
-          <FilterChip
-            v-for="t in types" :key="t.key" :label="t.name"
-            :active="type === t.key" @toggle="toggleType(t.key)"
-          />
+          <FilterChip v-for="t in types" :key="t.key" :label="t.name" :active="type === t.key" @toggle="toggleType(t.key)" />
         </div>
       </div>
       <div class="filter-row">
@@ -234,26 +220,26 @@ watch(() => route.query.q, v => {
           />
         </div>
       </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px">
         <span class="muted small">共 {{ total }} 条结果</span>
         <button class="btn btn-ghost btn-sm" @click="clearAll">清空筛选</button>
       </div>
     </section>
 
-    <!-- 内容列表 -->
-    <TransitionGroup name="stagger" tag="div" class="grid grid-3">
+    <!-- 内容卡片 -->
+    <TransitionGroup name="stagger" tag="div" class="content-grid">
       <ContentCard
-        v-for="(it, idx) in displayItems" :key="it.id"
+        v-for="(it, idx) in items" :key="it.id"
         :item="it" :subject-name="SUBJECT_META[it.subject]?.name || it.subject"
         :style="{ transitionDelay: (idx % 12) * 40 + 'ms' }"
         @open="id => router.push(`/read/${id}`)"
       />
     </TransitionGroup>
 
-    <div v-if="!loading && items.length === 0" class="card empty">
+    <div v-if="!loading && items.length === 0" class="empty">
       没有符合条件的内容。<button class="btn btn-sm" style="margin-left:8px" @click="clearAll">清空筛选</button>
     </div>
-    <div v-if="loading" class="card empty">加载中…</div>
+    <div v-if="loading" class="empty">加载中…</div>
 
     <div v-if="totalPages > 1" style="display:flex;justify-content:center;gap:8px;margin-top:18px">
       <button class="btn btn-sm" :disabled="page <= 1" @click="goPage(page - 1)">上一页</button>

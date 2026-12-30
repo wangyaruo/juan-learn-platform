@@ -87,7 +87,7 @@ async function load() {
     questions.value = qs
     startAt = Date.now()
     reported = false
-    document.title = `${d.title} · 卷学`
+    document.title = `${d.title} ｜ 卷学`
     requestAnimationFrame(onScroll)
   } catch (e: any) {
     if (e.status === 404) notFound.value = true
@@ -119,7 +119,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div>
-    <div class="read-progress" :style="{ width: readPct + '%' }"></div>
+    <div class="read-progress" :style="{ transform: 'scaleX(' + (readPct / 100) + ')' }"></div>
 
     <div v-if="loading" class="card empty">加载中…</div>
     <div v-else-if="notFound" class="card empty">
@@ -139,10 +139,10 @@ onBeforeUnmount(() => {
               <span class="badge">{{ detail.minutes }} 分钟</span>
             </div>
           </div>
-          <div style="display:flex;gap:8px;flex:none">
+          <div class="article-actions" style="flex:none">
             <FavoriteButton :content-id="detail.id" />
-            <button class="btn btn-sm" :disabled="markedDone" @click="markDone">
-              {{ markedDone ? '已完成 ✓' : '标记已完成' }}
+            <button class="read-mark-done" :disabled="markedDone" @click="markDone">
+              {{ markedDone ? '已完成' : '标记已完成' }}
             </button>
           </div>
         </div>
@@ -156,13 +156,13 @@ onBeforeUnmount(() => {
         <FoldNotes :content-id="detail.id" />
 
         <!-- 关联题目 -->
-        <section v-if="questions.length" style="margin-top:16px">
-          <div class="notes-panel">
-            <div class="notes-head" role="button" tabindex="0" @click="showQuestions = !showQuestions">
+        <section v-if="questions.length">
+          <div class="disclosure">
+            <button type="button" class="disclosure-head" :aria-expanded="showQuestions" @click="showQuestions = !showQuestions">
               <h3>随堂自测（{{ questions.length }} 题）</h3>
-              <span class="muted small">{{ showQuestions ? '收起 ▴' : '展开 ▾' }}</span>
-            </div>
-            <div v-if="showQuestions" class="notes-body">
+              <span class="muted small">{{ showQuestions ? '收起' : '展开' }}</span>
+            </button>
+            <div v-if="showQuestions" class="disclosure-body">
               <QuestionView
                 v-for="(q, i) in questions" :key="q.id"
                 :question="q" :index="i + 1"

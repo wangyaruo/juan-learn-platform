@@ -51,12 +51,12 @@ onMounted(async () => {
       <p>单账号平台，没有角色与权限区分，所有功能对当前账号完整开放。</p>
     </div>
 
-    <div class="grid grid-2">
-      <section class="card">
-        <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
+    <div class="grid grid-2" style="gap: var(--space-xl); align-items: start">
+      <section>
+        <div style="display:flex;align-items:center;gap:var(--space-sm);margin-bottom:var(--space-md)">
           <div class="avatar">{{ initial }}</div>
           <div>
-            <div style="font-weight:700;font-size:17px">{{ app.account?.nickname }}</div>
+            <div style="font-family:var(--font-display);font-weight:500;font-size:20px;letter-spacing:-0.015em;color:var(--color-ink)">{{ app.account?.nickname }}</div>
             <div class="muted small">@{{ app.account?.username }}</div>
             <div class="muted small">注册时间：{{ fmtDate(app.account?.createdAt) }}</div>
           </div>
@@ -64,27 +64,29 @@ onMounted(async () => {
 
         <div class="field">
           <label for="nick">昵称</label>
-          <div style="display:flex;gap:8px">
+          <div style="display:flex;gap:var(--space-2xs)">
             <input id="nick" v-model="nickname" class="input" style="flex:1;min-width:0" maxlength="40" placeholder="1–40 个字符" />
-            <button class="btn btn-primary" style="flex:none;white-space:nowrap" :disabled="saving" @click="saveNickname">{{ saving ? '保存中…' : '保存' }}</button>
+            <button class="btn btn-primary" style="flex:none" :disabled="saving" @click="saveNickname">{{ saving ? '保存中…' : '保存' }}</button>
           </div>
         </div>
 
-        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+        <div style="margin-top:var(--space-md);padding-top:var(--space-sm);border-top:1px solid var(--color-rule);display:flex;justify-content:space-between;align-items:center;gap:var(--space-sm)">
           <span class="muted small">账号名不可修改</span>
           <button class="btn btn-sm btn-danger" @click="logout">退出登录</button>
         </div>
       </section>
 
-      <section class="card">
-        <h3 style="margin:0 0 12px;font-size:15px">学习统计</h3>
+      <section>
+        <div class="section-title">
+          <h2>学习统计</h2>
+        </div>
         <div class="tally">
           <div class="tally-row"><span>已学条目</span><b>{{ stats?.doneCount ?? '—' }}</b></div>
           <div class="tally-row"><span>学习天数</span><b>{{ stats?.studiedDays ?? '—' }}</b></div>
           <div class="tally-row"><span>收藏</span><b>{{ stats?.favoriteCount ?? '—' }}</b></div>
           <div class="tally-row"><span>错题</span><b>{{ stats?.wrongCount ?? '—' }}</b></div>
         </div>
-        <p class="muted small" style="margin:14px 0 0">
+        <p class="muted small" style="margin:var(--space-sm) 0 0">
           这里仅展示账号与学习记录，不提供角色分配、权限审批或管理员后台。
         </p>
       </section>
