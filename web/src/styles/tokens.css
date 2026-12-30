@@ -1,0 +1,54 @@
+/* ============================================================
+   Dusk 主题 tokens（源自 Nutlope/hallmark · references/themes/dusk.md）
+   材质：slate 底 + 熏玻璃表面 + bone well 浅色面 + 双信号色
+   信号：periwinkle = 完成 / 匹配 / 开启 / 聚焦
+        apricot    = 待办 / 等待 / 欠
+   ============================================================ */
+:root {
+  /* slate 基底 */
+  --color-paper: #14161f;
+  --color-paper-2: #1b1e2b;
+  --color-paper-3: #232737;
+  --color-ink: #f4f3f0;
+  --color-ink-2: #d9d9e0;
+  --color-muted: #a3a6b4;
+  --color-rule: #33374a;
+  --color-light: #ffffff;
+  --color-shade: #08090e;
+
+  /* 信号色 */
+  --color-accent: #a9b0ff;        /* periwinkle：完成 / 开启 / 聚焦 */
+  --color-accent-ink: #191c3a;
+  --color-accent-hi: #c3c8ff;
+  --color-accent-deep: #3f3fa8;
+  --color-accent-soft: #e2e3f7;
+  --color-focus: #b8beff;
+  --color-accent-2: #f5c98a;      /* apricot：待办 / 等待 / 欠 */
+
+  /* bone well：浅色表面 */
+  --color-well: #f6f4ee;
+  --color-well-2: #ece8df;
+  --color-well-ink: #1c1e2c;
+  --color-well-muted: #55596e;
+  --color-well-rule: #ddd9ce;
+  --color-card: #fffdf8;
+
+  /* 熏玻璃表面 */
+  --glass: rgba(30, 34, 48, 0.58);
+  --glass-blur: 22px;
+  --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.10), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 40px 80px -32px rgba(8, 10, 16, 0.7);
+
+  --font-display: "Wix Madefor Display", ui-sans-serif, system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-body: "Wix Madefor Text", ui-sans-serif, system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+
+  --radius-card: 18px;
+  --radius-inner: 10px;
+  --radius-pill: 999px;
+  --rule-hair: 1px;
+
+  --ease: cubic-bezier(.22, .61, .36, 1);
+  --dur-fast: 140ms;
+  --dur: 220ms;
+  --dur-long: 380ms;
+}

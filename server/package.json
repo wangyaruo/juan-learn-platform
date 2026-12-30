@@ -1,0 +1,23 @@
+{
+  "name": "juan-learn-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "个人学习平台后端：Express + PostgreSQL",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "migrate": "node scripts/migrate.mjs",
+    "seed": "node scripts/import-content.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  }
+}

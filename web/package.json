@@ -1,0 +1,22 @@
+{
+  "name": "juan-learn-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "个人学习平台前端：Vue3 + Vite + TypeScript",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173"
+  },
+  "dependencies": {
+    "pinia": "^2.2.6",
+    "vue": "^3.5.13",
+    "vue-router": "^4.4.5"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.1.4",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11"
+  }
+}
