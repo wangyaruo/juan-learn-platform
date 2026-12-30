@@ -45,7 +45,10 @@ function parseFrontmatter(raw) {
 
 async function main() {
   await client.connect()
-  const files = readdirSync(SEED_DIR).filter(f => f.endsWith('.md')).sort()
+  // 跳过 macOS 的 ._* 元数据文件与隐藏文件，避免被当作内容解析
+  const files = readdirSync(SEED_DIR)
+    .filter(f => f.endsWith('.md') && !f.startsWith('.') && !f.startsWith('._'))
+    .sort()
   if (files.length === 0) {
     console.log('seed 目录为空，跳过导入')
     return

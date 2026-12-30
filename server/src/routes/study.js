@@ -1,6 +1,9 @@
 import { Router } from 'express'
 import { query } from '../db.js'
 import { requireSession } from '../auth.js'
+import { SUBJECT_KEYS } from '../catalog.js'
+
+const SUBJECT_ORDER = SUBJECT_KEYS
 
 const router = Router()
 router.use(requireSession)
@@ -107,7 +110,8 @@ router.get('/stats', async (req, res, next) => {
     )
     const totals = Object.fromEntries(totalR.rows.map(r => [r.subject, r.n]))
     const dones = Object.fromEntries(doneR.rows.map(r => [r.subject, r.n]))
-    const subjects = Object.keys(totals).map(s => ({
+    // 固定学科顺序：财务 → 会计 → 外贸，避免随查询顺序变化
+    const subjects = SUBJECT_ORDER.filter(s => totals[s]).map(s => ({
       subject: s,
       total: totals[s],
       done: dones[s] || 0,
