@@ -1,10 +1,9 @@
 import { Router } from 'express'
 import { query } from '../db.js'
-import { requireSession } from '../auth.js'
 import { SUBJECTS, TYPES } from '../catalog.js'
+import { validate, contentQuerySchema } from '../validate.js'
 
 const router = Router()
-router.use(requireSession)
 
 /* 学科与分类清单 */
 router.get('/subjects', async (req, res, next) => {
@@ -28,11 +27,9 @@ router.get('/subjects', async (req, res, next) => {
 })
 
 /* 内容列表：多条件筛选 + 分页 */
-router.get('/contents', async (req, res, next) => {
+router.get('/contents', validate(contentQuerySchema, 'query'), async (req, res, next) => {
   try {
-    const { subject, category, type, difficulty, tag, q } = req.query
-    const page = Math.max(1, parseInt(req.query.page, 10) || 1)
-    const pageSize = Math.min(50, Math.max(1, parseInt(req.query.pageSize, 10) || 20))
+    const { subject, category, type, difficulty, tag, q, page, pageSize } = req.validatedQuery
     const where = []
     const params = []
     const push = (sql, val) => { params.push(val); where.push(sql.replace('$?', `$${params.length}`)) }

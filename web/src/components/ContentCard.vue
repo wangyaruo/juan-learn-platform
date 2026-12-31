@@ -11,7 +11,7 @@ const DIFF_NAME: Record<number, string> = { 1: '入门', 2: '进阶', 3: '挑战
 </script>
 
 <template>
-  <article class="content-card" tabindex="0" role="button" @click="$emit('open', item.id)" @keydown.enter="$emit('open', item.id)">
+  <article class="content-card" :data-subject="item.subject" tabindex="0" role="button" @click="$emit('open', item.id)" @keydown.enter="$emit('open', item.id)">
     <div class="cc-meta">
       <span class="badge" :class="'b-' + item.subject">{{ subjectName }}</span>
       <span class="badge">{{ item.category }}</span>

@@ -1,22 +1,18 @@
 import { Router } from 'express'
 import { query } from '../db.js'
-import { requireSession } from '../auth.js'
 import { SUBJECT_KEYS } from '../catalog.js'
+import { validate, progressSchema } from '../validate.js'
 
 const SUBJECT_ORDER = SUBJECT_KEYS
 
 const router = Router()
-router.use(requireSession)
 
 /* 上报阅读进度 / 完成状态 */
-router.post('/progress', async (req, res, next) => {
+router.post('/progress', validate(progressSchema), async (req, res, next) => {
   try {
-    const { contentId, status, seconds } = req.body || {}
-    if (!contentId || !['reading', 'done'].includes(status)) {
-      return res.status(400).json({ code: 400, message: '参数不完整' })
-    }
+    const { contentId, status, seconds } = req.validatedBody
     const id = req.account.id
-    const secs = Number.isFinite(Number(seconds)) ? Math.max(0, Math.round(Number(seconds))) : 0
+    const secs = Math.round(seconds || 0)
     await query(
       `INSERT INTO progress (account_id, content_id, status, seconds, last_at)
        VALUES ($1, $2, $3, $4, now())

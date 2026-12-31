@@ -30,6 +30,9 @@ const pageSize = 20
 
 const morphOpen = ref(false)
 const morphKeyword = ref('')
+const tagsExpanded = ref(false)
+const visibleTags = computed(() => tagsExpanded.value ? tags.value.slice(0, 40) : tags.value.slice(0, 14))
+const searchHistory = ref<string[]>(JSON.parse(localStorage.getItem('jl.searchHistory') || '[]'))
 
 const currentSubjectInfo = computed(() => subjects.value.find(s => s.key === currentSubject.value))
 const totalPages = computed(() => Math.max(1, Math.ceil(total.value / pageSize)))
@@ -94,6 +97,28 @@ function onMorphSearch() {
   page.value = 1
   load()
 }
+
+function recordHistory(q: string) {
+  const v = q.trim()
+  if (!v) return
+  const next = [v, ...searchHistory.value.filter(x => x !== v)].slice(0, 8)
+  searchHistory.value = next
+  try { localStorage.setItem('jl.searchHistory', JSON.stringify(next)) } catch { /* 忽略 */ }
+}
+
+function applyHistory(q: string) {
+  morphKeyword.value = q
+  keyword.value = q
+  page.value = 1
+  load()
+}
+
+function clearHistory() {
+  searchHistory.value = []
+  try { localStorage.removeItem('jl.searchHistory') } catch { /* 忽略 */ }
+}
+
+function onKeyEnter() { recordHistory(morphKeyword.value) }
 
 async function load() {
   loading.value = true
@@ -187,12 +212,17 @@ watch(() => route.query.q, v => {
           <span class="ico"><Icon name="search" style="width:15px;height:15px" /></span>
           <input
             v-model="morphKeyword" type="text" placeholder="搜索标题、标签、摘要…"
-            autofocus @input="onMorphSearch" @keydown.esc="morphOpen = false"
+            autofocus @input="onMorphSearch" @keydown.esc="morphOpen = false" @keydown.enter="onKeyEnter"
           />
           <button v-if="morphKeyword" class="clear" @click="morphKeyword = ''; onMorphSearch()">×</button>
         </div>
       </Transition>
       <button v-if="morphOpen" class="btn btn-ghost btn-sm" @click="morphOpen = false; morphKeyword = ''; keyword = ''; load()">收起搜索</button>
+    </div>
+    <div v-if="morphOpen && searchHistory.length && !morphKeyword" class="chips" style="margin-bottom: var(--space-sm)">
+      <span class="muted small" style="margin-right: 4px">最近搜索</span>
+      <button v-for="h in searchHistory" :key="h" class="chip" @click="applyHistory(h)">{{ h }}</button>
+      <button class="chip" style="color: var(--color-muted)" @click="clearHistory">清空</button>
     </div>
 
     <!-- 筛选 -->
@@ -215,9 +245,12 @@ watch(() => route.query.q, v => {
         <span class="label">标签</span>
         <div class="chips">
           <FilterChip
-            v-for="t in tags.slice(0, 14)" :key="t.tag" :label="t.tag" :count="t.n"
+            v-for="t in visibleTags" :key="t.tag" :label="t.tag" :count="t.n"
             :active="selectedTags.includes(t.tag)" @toggle="toggleTag(t.tag)"
           />
+          <button v-if="tags.length > 14" class="chip" style="color: var(--color-accent)" @click="tagsExpanded = !tagsExpanded">
+            {{ tagsExpanded ? '收起' : '展开全部 ' + tags.length + ' 个' }}
+          </button>
         </div>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px">

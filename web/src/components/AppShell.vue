@@ -5,6 +5,7 @@ import { useAppStore } from '../stores/app'
 import SearchField from './SearchField.vue'
 import ToastStack from './ToastStack.vue'
 import Icon from './Icon.vue'
+import ErrorBoundary from './ErrorBoundary.vue'
 
 const app = useAppStore()
 const router = useRouter()
@@ -74,9 +75,11 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
         </router-link>
       </header>
       <main class="page-body">
-        <router-view v-slot="{ Component }">
-          <component :is="Component" :key="route.fullPath" />
-        </router-view>
+        <ErrorBoundary>
+          <router-view v-slot="{ Component }">
+            <component :is="Component" :key="route.fullPath" />
+          </router-view>
+        </ErrorBoundary>
       </main>
     </div>
     <ToastStack />

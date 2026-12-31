@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            web/package-lock.json
+            server/package-lock.json
+
+      - name: Install frontend deps
+        working-directory: web
+        run: npm ci --no-audit --no-fund
+
+      - name: Type check
+        working-directory: web
+        run: npx vue-tsc --noEmit
+
+      - name: Build frontend
+        working-directory: web
+        run: npm run build
+
+      - name: Install backend deps
+        working-directory: server
+        run: npm ci --no-audit --no-fund
+
+      - name: Start PostgreSQL
+        run: |
+          docker run -d --name pg -e POSTGRES_USER=juanlearn -e POSTGRES_PASSWORD=ci -e POSTGRES_DB=juan_learn -p 5432:5432 postgres:16-alpine
+          for i in $(seq 1 30); do docker exec pg pg_isready -U juanlearn -d juan_learn && break; sleep 1; done
+
+      - name: Migrate and seed
+        working-directory: server
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: 5432
+          PGDATABASE: juan_learn
+          PGUSER: juanlearn
+          PGPASSWORD: ci
+        run: |
+          node scripts/migrate.mjs
+          node scripts/import-content.mjs
+
+      - name: Backend tests
+        working-directory: server
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: 5432
+          PGDATABASE: juan_learn
+          PGUSER: juanlearn
+          PGPASSWORD: ci
+        run: npm test

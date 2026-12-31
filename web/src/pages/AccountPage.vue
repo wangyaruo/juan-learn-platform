@@ -10,6 +10,30 @@ const router = useRouter()
 const stats = ref<{ doneCount: number; studiedDays: number; favoriteCount: number; wrongCount: number } | null>(null)
 const nickname = ref(app.account?.nickname || '')
 const saving = ref(false)
+const currentPassword = ref('')
+const newPassword = ref('')
+const confirmPassword = ref('')
+const pwError = ref('')
+const pwSaving = ref(false)
+
+async function changePassword() {
+  pwError.value = ''
+  if (!currentPassword.value) { pwError.value = '请输入当前密码'; return }
+  if (newPassword.value.length < 8) { pwError.value = '新密码至少 8 位'; return }
+  if (newPassword.value !== confirmPassword.value) { pwError.value = '两次输入的新密码不一致'; return }
+  pwSaving.value = true
+  try {
+    await api.changePassword({ currentPassword: currentPassword.value, newPassword: newPassword.value })
+    currentPassword.value = ''
+    newPassword.value = ''
+    confirmPassword.value = ''
+    app.toast('密码已修改，其他设备上的会话已失效', 'ok')
+  } catch (e: any) {
+    pwError.value = e.message || '修改失败'
+  } finally {
+    pwSaving.value = false
+  }
+}
 
 const initial = computed(() => (app.account?.nickname || app.account?.username || '?').slice(0, 1).toUpperCase())
 
@@ -52,6 +76,7 @@ onMounted(async () => {
     </div>
 
     <div class="grid grid-2" style="gap: var(--space-xl); align-items: start">
+      <div style="display:flex;flex-direction:column;gap:var(--space-lg);min-width:0">
       <section>
         <div style="display:flex;align-items:center;gap:var(--space-sm);margin-bottom:var(--space-md)">
           <div class="avatar">{{ initial }}</div>
@@ -75,6 +100,28 @@ onMounted(async () => {
           <button class="btn btn-sm btn-danger" @click="logout">退出登录</button>
         </div>
       </section>
+
+      <section>
+        <div class="section-title">
+          <h2>修改密码</h2>
+        </div>
+        <div class="field">
+          <label for="cp">当前密码</label>
+          <input id="cp" v-model="currentPassword" class="input" type="password" autocomplete="current-password" />
+        </div>
+        <div class="field">
+          <label for="np">新密码（至少 8 位）</label>
+          <input id="np" v-model="newPassword" class="input" type="password" autocomplete="new-password" />
+        </div>
+        <div class="field">
+          <label for="cf">确认新密码</label>
+          <input id="cf" v-model="confirmPassword" class="input" type="password" autocomplete="new-password" />
+        </div>
+        <div class="auth-err" role="alert">{{ pwError }}</div>
+        <button class="btn btn-primary" :disabled="pwSaving" @click="changePassword">{{ pwSaving ? '保存中…' : '修改密码' }}</button>
+        <p class="muted small" style="margin: var(--space-xs) 0 0">修改后其他设备上的登录会失效，只会保留当前这一次。</p>
+      </section>
+      </div>
 
       <section>
         <div class="section-title">

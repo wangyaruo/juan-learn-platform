@@ -8,3 +8,6 @@ dist/
 server/backups/
 
 .workbuddy/
+
+# 测试临时文件
+server/test/.tmp/

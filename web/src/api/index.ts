@@ -64,6 +64,7 @@ export const api = {
   logout: () => http.post<{ ok: boolean }>('/auth/logout'),
   me: () => http.get<Account>('/me'),
   patchAccount: (body: { nickname: string }) => http.patch<Account>('/account', body),
+  changePassword: (body: { currentPassword: string; newPassword: string }) => http.patch<{ ok: boolean }>('/account/password', body),
   accountStats: () =>
     http.get<{ doneCount: number; studiedDays: number; favoriteCount: number; wrongCount: number }>(
       '/account/stats'

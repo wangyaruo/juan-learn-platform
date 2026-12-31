@@ -1,5 +1,6 @@
 import { Router } from 'express'
 import { query } from '../db.js'
+import { validate, credentialsSchema, loginSchema } from '../validate.js'
 import {
   hashPassword, verifyPassword, createSession, destroySession,
   readSessionToken, setSessionCookie, clearSessionCookie,
@@ -35,10 +36,6 @@ function recordFailure(ip) {
   }
 }
 
-function validCredential(v) {
-  return typeof v === 'string' && v.length >= 1 && v.length <= 100
-}
-
 /* 是否已初始化账号：前端据此决定是否展示注册表单 */
 router.get('/status', async (req, res, next) => {
   try {
@@ -48,12 +45,9 @@ router.get('/status', async (req, res, next) => {
 })
 
 /* 初始化唯一账号：仅当 accounts 表为空时允许，创建后永久关闭 */
-router.post('/init', async (req, res, next) => {
+router.post('/init', validate(credentialsSchema), async (req, res, next) => {
   try {
-    const { username, password, nickname } = req.body || {}
-    if (!validCredential(username) || !validCredential(password)) {
-      return res.status(400).json({ code: 400, message: '账号和密码不能为空，且不超过 100 个字符' })
-    }
+    const { username, password, nickname } = req.validatedBody
     const r = await query('SELECT count(*)::int AS n FROM accounts')
     if (r.rows[0].n > 0) {
       return res.status(403).json({ code: 403, message: '账号已初始化，不允许再次创建' })
@@ -76,16 +70,13 @@ router.post('/init', async (req, res, next) => {
 })
 
 /* 登录 */
-router.post('/login', async (req, res, next) => {
+router.post('/login', validate(loginSchema), async (req, res, next) => {
   try {
     const ip = ipOf(req)
     if (isLimited(ip)) {
       return res.status(429).json({ code: 429, message: '失败次数过多，请 15 分钟后再试' })
     }
-    const { username, password } = req.body || {}
-    if (!validCredential(username) || !validCredential(password)) {
-      return res.status(400).json({ code: 400, message: '请输入账号和密码' })
-    }
+    const { username, password } = req.validatedBody
     const r = await query(
       'SELECT id, username, nickname, password_hash, created_at FROM accounts WHERE username = $1',
       [username]

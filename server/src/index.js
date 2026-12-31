@@ -34,13 +34,28 @@ app.get('/api/health', async (req, res) => {
   }
 })
 
+/* ---------------- 鉴权：白名单之外的所有 /api 一律要求登录 ---------------- */
+// 新增接口默认受保护；只有明确列在这里的公开接口才免登录
+const PUBLIC_API = new Set([
+  '/api/health',
+  '/api/auth/status',
+  '/api/auth/init',
+  '/api/auth/login',
+  '/api/auth/logout',
+])
+
+app.use((req, res, next) => {
+  if (!req.path.startsWith('/api')) return next()
+  if (PUBLIC_API.has(req.path)) return next()
+  return requireSession(req, res, next)
+})
+
 /* ---------------- 业务接口 ---------------- */
 app.use('/api/auth', authRouter)
 app.use('/api', accountRouter)    // /api/me, /api/account, /api/account/stats
 app.use('/api', contentRouter)   // /api/subjects, /api/contents, /api/tags ...
 app.use('/api', studyRouter)     // /api/progress, /api/today, /api/stats
 app.use('/api', practiceRouter)  // /api/practice, /api/attempts, /api/wrong, /api/favorites, /api/notes
-app.use('/api', requireSession)  // 兜底：其他 /api 路径也需登录
 
 /* ---------------- 前端静态资源与 SPA 兜底 ---------------- */
 const indexFile = join(WEB_DIR, 'index.html')
@@ -54,6 +69,7 @@ app.use((req, res) => {
     return res.status(404).json({ code: 404, message: '接口不存在' })
   }
   if (hasWeb && req.method === 'GET') {
+    res.set('Cache-Control', 'no-cache')
     return res.sendFile(indexFile)
   }
   res.status(404).json({ code: 404, message: 'Not Found' })

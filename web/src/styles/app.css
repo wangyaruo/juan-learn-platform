@@ -275,7 +275,7 @@ textarea.input { height: auto; padding: var(--space-xs) var(--space-sm); border-
 .hero-inner { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-lg); width: 100%; flex-wrap: wrap; }
 .hero h1 { font-size: 32px; line-height: 1.14; max-width: 20ch; }
 .hero .lede { margin: var(--space-xs) 0 0; color: var(--color-muted); font-size: 14.5px; line-height: 1.6; max-width: 46ch; }
-.hero-actions { display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap; }
+.hero-actions { display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap; margin-top: var(--space-md); }
 .hero-meter { width: 200px; }
 
 /* ============ 学科卡片：发丝线 + 大标题，不做渐变药丸 ============ */
@@ -344,6 +344,7 @@ textarea.input { height: auto; padding: var(--space-xs) var(--space-sm); border-
 /* ============ 内容卡片：Hairline 行卡片，玻璃只用于列表容器 ============ */
 .content-grid { display: grid; gap: var(--space-xs); grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: var(--space-md); }
 .content-card {
+  position: relative;
   display: flex; flex-direction: column; gap: 6px; text-align: left;
   padding: var(--space-sm);
   border-radius: var(--radius-card);
@@ -351,6 +352,10 @@ textarea.input { height: auto; padding: var(--space-xs) var(--space-sm); border-
   background: transparent; cursor: pointer;
   transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease);
 }
+.content-card::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 2px; border-radius: 2px; background: var(--color-rule); }
+.content-card[data-subject="finance"]::before { background: var(--color-accent); }
+.content-card[data-subject="accounting"]::before { background: var(--color-ok); }
+.content-card[data-subject="trade"]::before { background: var(--color-accent-2); }
 .content-card:hover { border-color: color-mix(in oklab, var(--color-accent) 42%, var(--color-rule)); transform: translateY(-2px); }
 .content-card:active { transform: translateY(0); }
 .content-card .cc-title { font-family: var(--font-display); font-weight: 500; font-size: 15px; line-height: 1.42; color: var(--color-ink); letter-spacing: -0.012em; overflow-wrap: break-word; }

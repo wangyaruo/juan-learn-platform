@@ -11,6 +11,8 @@ const app = useAppStore()
 const route = useRoute()
 
 const subject = ref<string>('')
+const category = ref<string>('')
+const categoryOptions = ref<{ key: string; name: string }[]>([])
 const difficulty = ref<number>(0)
 const count = ref(5)
 const countOptions = [
@@ -51,6 +53,7 @@ async function load() {
   try {
     const res = await api.practice({
       subject: subject.value || undefined,
+      category: category.value || undefined,
       difficulty: difficulty.value === 0 ? undefined : difficulty.value,
       count: count.value,
     })
@@ -88,6 +91,13 @@ function restart() { load() }
 
 function setSubject(s: string) {
   subject.value = subject.value === s ? '' : s
+  category.value = ''
+  mode.value = 'index'
+  load()
+}
+
+function setCategory(c: string) {
+  category.value = category.value === c ? '' : c
   mode.value = 'index'
   load()
 }
@@ -104,13 +114,17 @@ async function removeWrong(q: Question) {
 
 watch([difficulty, count], () => { if (mode.value === 'index') load() })
 
-onMounted(() => {
+onMounted(async () => {
   if (route.query.wrong === '1') {
     mode.value = 'wrong'
     load()
-  } else {
-    load()
+    return
   }
+  try {
+    const s = await api.subjects()
+    categoryOptions.value = s.subjects.flatMap(x => x.categories.map(c => ({ key: x.name + '|' + c.name, name: c.name })))
+  } catch { /* 忽略 */ }
+  load()
 })
 </script>
 
@@ -131,6 +145,13 @@ onMounted(() => {
           @click="setSubject(s[0])"
         >{{ s[1].name }}</button>
         <button class="chip" :class="{ on: mode === 'wrong' }" @click="mode = 'wrong'; load()">错题本</button>
+      </div>
+      <div v-if="mode === 'index' && subject" class="chips" style="width: 100%">
+        <span class="muted small" style="align-self: center; margin-right: 4px">分类</span>
+        <button
+          v-for="c in categoryOptions.filter(c => c.key.startsWith(subject + '|'))" :key="c.key"
+          class="chip" :class="{ on: category === c.name }" @click="setCategory(c.name)"
+        >{{ c.name }}</button>
       </div>
       <button class="btn btn-ghost btn-sm" style="margin-left:auto" @click="restart">重新抽题</button>
     </div>

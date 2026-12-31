@@ -81,8 +81,8 @@ onMounted(loadAll)
 
     <!-- 错题 -->
     <template v-else-if="tab === 'wrong'">
-      <div v-if="wrong.length === 0" class="card empty">错题本是空的，去练习自测检验一下</div>
-      <div v-for="q in wrong" :key="q.id" class="card" style="margin-bottom:12px">
+      <div v-if="wrong.length === 0" class="empty">错题本是空的。去<router-link to="/practice" style="color: var(--color-accent)">练习自测</router-link>做一组，答错的题会自动收进来。</div>
+      <div v-for="q in wrong" :key="q.id" class="panel" style="margin-bottom:12px">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
           <div class="chips">
             <span class="badge" :class="'b-' + q.subject">{{ SUBJECT_META[q.subject]?.name }}</span>
@@ -108,7 +108,7 @@ onMounted(loadAll)
 
     <!-- 收藏 -->
     <template v-else-if="tab === 'fav'">
-      <div v-if="favs.length === 0" class="card empty">还没有收藏的内容</div>
+      <div v-if="favs.length === 0" class="empty">还没有收藏。在<router-link to="/subjects" style="color: var(--color-accent)">学科目录</router-link>打开一条内容，点右上角的收藏。</div>
       <div v-for="f in favs" :key="f.id" class="content-card" style="margin-bottom:12px" role="button" tabindex="0"
            @click="router.push(`/read/${f.id}`)" @keydown.enter="router.push(`/read/${f.id}`)">
         <div class="cc-meta">
@@ -127,8 +127,8 @@ onMounted(loadAll)
 
     <!-- 笔记 -->
     <template v-else>
-      <div v-if="notes.length === 0" class="card empty">还没有笔记，在内容详情页底部可以记录</div>
-      <div v-for="n in notes" :key="n.content_id" class="card" style="margin-bottom:12px;cursor:pointer"
+      <div v-if="notes.length === 0" class="empty">还没有笔记。在内容详情页底部展开「我的笔记」就能记录。</div>
+      <div v-for="n in notes" :key="n.content_id" class="panel" style="margin-bottom:12px;cursor:pointer"
            role="button" tabindex="0" @click="router.push(`/read/${n.content_id}`)" @keydown.enter="router.push(`/read/${n.content_id}`)">
         <div class="chips" style="margin-bottom:6px">
           <span class="badge" :class="'b-' + n.subject">{{ SUBJECT_META[n.subject]?.name }}</span>

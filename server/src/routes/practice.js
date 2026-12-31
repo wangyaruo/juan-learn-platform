@@ -1,16 +1,14 @@
 import { Router } from 'express'
 import { query } from '../db.js'
-import { requireSession } from '../auth.js'
+import { validate, attemptSchema, noteSchema, practiceQuerySchema } from '../validate.js'
 
 const router = Router()
-router.use(requireSession)
 
 /* 抽题：优先未做过，其次错题本，再随机；难度可选 */
-router.get('/practice', async (req, res, next) => {
+router.get('/practice', validate(practiceQuerySchema, 'query'), async (req, res, next) => {
   try {
     const id = req.account.id
-    const count = Math.min(20, Math.max(1, parseInt(req.query.count, 10) || 5))
-    const { subject, category, difficulty } = req.query
+    const { subject, category, difficulty, count } = req.validatedQuery
     const where = []
     const params = [id]
     if (subject) { params.push(String(subject)); where.push(`q.subject = $${params.length}`) }
@@ -35,13 +33,10 @@ router.get('/practice', async (req, res, next) => {
 })
 
 /* 提交单题作答 */
-router.post('/attempts', async (req, res, next) => {
+router.post('/attempts', validate(attemptSchema), async (req, res, next) => {
   try {
     const id = req.account.id
-    const { questionId, chosen } = req.body || {}
-    if (!questionId || chosen === undefined || chosen === null) {
-      return res.status(400).json({ code: 400, message: '参数不完整' })
-    }
+    const { questionId, chosen } = req.validatedBody
     const qR = await query('SELECT answer, explanation FROM questions WHERE id = $1', [questionId])
     if (qR.rowCount === 0) return res.status(404).json({ code: 404, message: '题目不存在' })
     const answer = qR.rows[0].answer
@@ -177,15 +172,9 @@ router.get('/notes/:contentId', async (req, res, next) => {
   } catch (err) { next(err) }
 })
 
-router.put('/notes/:contentId', async (req, res, next) => {
+router.put('/notes/:contentId', validate(noteSchema), async (req, res, next) => {
   try {
-    const { text } = req.body || {}
-    if (typeof text !== 'string') {
-      return res.status(400).json({ code: 400, message: '笔记内容格式不正确' })
-    }
-    if (text.length > 20000) {
-      return res.status(413).json({ code: 413, message: '笔记过长，请控制在 20000 字以内' })
-    }
+    const { text } = req.validatedBody
     const r = await query(
       `INSERT INTO notes (account_id, content_id, text, updated_at)
        VALUES ($1, $2, $3, now())

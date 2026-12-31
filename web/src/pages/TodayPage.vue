@@ -14,6 +14,7 @@ const loading = ref(true)
 const tasks = ref<ContentItem[]>([])
 const taskDone = ref<Record<string, boolean>>({})
 const wrongTask = ref<{ question_id: string; stem: string; subject: string } | null>(null)
+const wrongCount = ref(0)
 const week = ref<{ day: string; count: number }[]>([])
 const resume = ref<{ id: string; title: string; subject: string; seconds: number; status: string } | null>(null)
 const recentNotes = ref<{ content_id: string; text: string; updated_at: string; title: string }[]>([])
@@ -27,6 +28,10 @@ const stats = ref<{
 const goalPct = computed(() => stats.value ? Math.min(100, Math.round(stats.value.todayDone / stats.value.dailyGoal * 100)) : 0)
 const doneCount = computed(() => stats.value ? stats.value.subjects.reduce((a, b) => a + b.done, 0) : 0)
 const totalCount = computed(() => stats.value ? stats.value.subjects.reduce((a, b) => a + b.total, 0) : 0)
+const nextUp = computed(() => {
+  if (resume.value && resume.value.status !== 'done') return resume.value
+  return resume.value || null
+})
 
 async function load() {
   loading.value = true
@@ -40,6 +45,10 @@ async function load() {
     stats.value = s
     taskDone.value = {}
     for (const task of t.tasks) taskDone.value[task.id] = false
+    try {
+      const w = await api.wrongList()
+      wrongCount.value = w.length
+    } catch { /* 错题数取不到不影响首页 */ }
   } catch (e: any) {
     if (e.status !== 401) app.toast(e.message || '加载失败', 'err')
   } finally {
@@ -68,18 +77,30 @@ function openWrong() {
   router.push({ path: '/practice', query: { wrong: '1' } })
 }
 
+function continueLearning() {
+  if (nextUp.value) router.push(`/read/${nextUp.value.id}`)
+  else if (tasks.value[0]) router.push(`/read/${tasks.value[0].id}`)
+  else router.push('/subjects')
+}
+
 onMounted(load)
 </script>
 
 <template>
   <div>
-    <!-- Hero：标题 + 一句 + 动作；右侧一块熏玻璃承载数字 -->
+    <!-- Hero：标题 + 一句 + 主行动；右侧一块熏玻璃承载今日读数 -->
     <section class="hero">
       <div class="hero-grid" aria-hidden="true"></div>
       <div class="hero-inner">
         <div>
           <h1>今天也积累一点<br />财务、会计和外贸</h1>
           <p class="lede">按你的进度安排今日任务，读完即标记完成，答错的题会留在错题本里等你回来。</p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" @click="continueLearning">
+              {{ nextUp ? '继续上次学习' : '开始今日学习' }}
+            </button>
+            <router-link v-if="wrongTask" to="/practice?wrong=1" class="btn">回顾错题（{{ wrongCount }}）</router-link>
+          </div>
         </div>
         <div class="hero-meter">
           <div class="panel" style="padding: var(--space-sm)">
@@ -102,7 +123,9 @@ onMounted(load)
           <span class="muted small">共 {{ tasks.length }} 条内容</span>
         </div>
         <div v-if="loading" class="empty">加载中…</div>
-        <div v-else-if="tasks.length === 0" class="empty">暂时没有待学内容</div>
+        <div v-else-if="tasks.length === 0" class="empty">
+          今天的任务都完成了，去<router-link to="/subjects" style="color: var(--color-accent)">学科目录</router-link>挑一条新内容。
+        </div>
         <div v-else class="task-list">
           <div
             v-for="task in tasks" :key="task.id" class="task-item"
@@ -169,7 +192,9 @@ onMounted(load)
           </div>
           <span class="task-go">继续</span>
         </div>
-        <div v-else class="empty" style="text-align: left; padding-left: 0">还没有学习记录，从今日任务开始吧</div>
+        <div v-else class="empty" style="text-align: left; padding-left: 0">
+          还没有学习记录，从<router-link to="/subjects" style="color: var(--color-accent)">学科目录</router-link>挑一条开始吧。
+        </div>
       </section>
 
       <section>
@@ -177,7 +202,9 @@ onMounted(load)
           <h2>最近笔记</h2>
           <router-link to="/review">查看全部</router-link>
         </div>
-        <div v-if="recentNotes.length === 0" class="empty" style="text-align: left; padding-left: 0">还没有笔记，在内容详情页可以记录</div>
+        <div v-if="recentNotes.length === 0" class="empty" style="text-align: left; padding-left: 0">
+          还没有笔记，在内容详情页底部可以记录。先去读一条<router-link to="/subjects" style="color: var(--color-accent)">财务基础</router-link>吧。
+        </div>
         <div v-else class="task-list">
           <div v-for="n in recentNotes" :key="n.content_id" class="task-item" role="button" tabindex="0" @click="router.push(`/read/${n.content_id}`)" @keydown.enter="router.push(`/read/${n.content_id}`)">
             <div style="min-width: 0; flex: 1">
